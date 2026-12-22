@@ -182,9 +182,9 @@ if [[ $UPDATE_MODE -eq 1 ]]; then
     sleep 5
   fi
   
-  # Update durchführen
+  # Update durchführen (als Dienstuser heizlast)
   log_info "Pull newer changes..."
-  pct exec "$CTID" -- bash -c "cd $INSTALL_DIR && git pull origin $REPO_BRANCH" || {
+  pct exec "$CTID" -- runuser -u heizlast -- bash -c "cd $INSTALL_DIR && git pull origin $REPO_BRANCH" || {
     log_error "Git pull fehlgeschlagen."
     exit 1
   }
