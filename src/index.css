@@ -1,0 +1,1231 @@
+/* ============================================================
+   HeizlastRechner – Modernes, mobiles UI
+   ============================================================ */
+
+:root {
+  /* Farben – warmes, professionelles Design */
+  --bg: #f4f5f7;
+  --flaeche: #ffffff;
+  --flaeche-2: #fafbfc;
+  --text: #1a2332;
+  --text-2: #4a5568;
+  --leise: #718096;
+  --rand: #e2e8f0;
+  --rand-2: #cbd5e0;
+
+  /* Akzent – warmes Orange (Heizungs-Thema) */
+  --akzent: #ea580c;
+  --akzent-hover: #c2410c;
+  --akzent-hell: #fff7ed;
+  --akzent-text: #ffffff;
+
+  /* Status */
+  --fehler: #dc2626;
+  --fehler-hell: #fef2f2;
+  --hinweis: #d97706;
+  --hinweis-hell: #fffbeb;
+  --ok: #16a34a;
+  --ok-hell: #f0fdf4;
+  --info: #2563eb;
+  --info-hell: #eff6ff;
+
+  /* Typografie */
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 16px; /* Basis 16px – iOS zoomt nicht bei Inputs */
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  color-scheme: light;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+
+  /* Radien */
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1419;
+    --flaeche: #1a2332;
+    --flaeche-2: #232d3d;
+    --text: #e6e9ef;
+    --text-2: #b0bac9;
+    --leise: #8b95a5;
+    --rand: #2d3748;
+    --rand-2: #4a5568;
+
+    --akzent: #fb923c;
+    --akzent-hover: #fdba74;
+    --akzent-hell: #3a2414;
+    --akzent-text: #1a2332;
+
+    --fehler: #f87171;
+    --fehler-hell: #3b1d1b;
+    --hinweis: #fbbf24;
+    --hinweis-hell: #362c12;
+    --ok: #4ade80;
+    --ok-hell: #14352a;
+    --info: #60a5fa;
+    --info-hell: #1e3a5f;
+
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+    --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.4), 0 1px 2px -1px rgb(0 0 0 / 0.4);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.4);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.4), 0 4px 6px -4px rgb(0 0 0 / 0.4);
+    color-scheme: dark;
+  }
+}
+
+/* ============================================================
+   Reset & Basis
+   ============================================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Verhindert iOS-Safari Auto-Zoom bei Inputs */
+input,
+select,
+textarea {
+  font-size: 16px !important;
+}
+
+/* ============================================================
+   App-Layout
+   ============================================================ */
+
+.app {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* ---------- Header ---------- */
+.kopf {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 20px;
+  background: var(--flaeche);
+  border-bottom: 1px solid var(--rand);
+  box-shadow: var(--shadow-sm);
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.kopf h1 {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--akzent);
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kopf h1::before {
+  content: '🔥';
+  font-size: 22px;
+}
+
+.projektname {
+  font-weight: 600;
+  color: var(--text-2);
+  font-size: 14px;
+  padding: 4px 12px;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+}
+
+.dateileiste {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.meldung {
+  font-size: 13px;
+  color: var(--ok);
+  font-weight: 500;
+  padding: 4px 10px;
+  background: var(--ok-hell);
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- Sidebar Navigation ---------- */
+.schritte {
+  background: var(--flaeche);
+  border-right: 1px solid var(--rand);
+  padding: 16px 12px;
+  overflow-y: auto;
+}
+
+.schritte ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: s;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.schritte li {
+  counter-increment: s;
+}
+
+.schritte button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  border: none;
+  background: none;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-size: 14px;
+  color: var(--text-2);
+  min-height: 44px; /* Touch-Ziel */
+}
+
+.schritte button:hover {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.schritte button span:first-child::before {
+  content: counter(s) '.';
+  color: var(--leise);
+  font-weight: 600;
+  margin-right: 8px;
+  font-size: 12px;
+}
+
+.schritte button.aktiv {
+  background: var(--akzent-hell);
+  color: var(--akzent);
+  font-weight: 600;
+}
+
+.schritte button.aktiv span:first-child::before {
+  color: var(--akzent);
+}
+
+.schritte .gruppe {
+  margin: 16px 14px 6px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--leise);
+  font-weight: 600;
+}
+
+.schritte li.auswertung {
+  counter-increment: none;
+}
+
+.schritte li.auswertung button span:first-child::before {
+  content: '';
+  margin-right: 0;
+}
+
+/* Badges */
+.marke {
+  font-size: 11px;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-weight: 700;
+  min-width: 20px;
+  text-align: center;
+}
+.marke.fehler {
+  background: var(--fehler);
+  color: #fff;
+}
+.marke.hinweis {
+  background: var(--hinweis);
+  color: #fff;
+}
+
+/* ---------- Hauptinhalt ---------- */
+.inhalt {
+  padding: 24px 32px 64px;
+  min-width: 0;
+  max-width: 1400px;
+}
+
+.inhalt h2 {
+  margin: 0 0 20px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+h3 {
+  margin: 0 0 12px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+h4 {
+  margin: 20px 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+/* ---------- Sections / Cards ---------- */
+.abschnitt {
+  background: var(--flaeche);
+  border: 1px solid var(--rand);
+  border-radius: var(--radius-md);
+  padding: 20px 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.abschnitt > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rand);
+}
+
+.abschnitt h3 {
+  margin: 0;
+}
+
+/* ---------- Formular-Grid ---------- */
+.raster {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px 20px;
+  align-items: start;
+}
+
+.feld {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.feld-breit {
+  grid-column: 1 / -1;
+}
+
+.feld label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.hilfe {
+  color: var(--leise);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* ---------- Inputs ---------- */
+input,
+select,
+textarea {
+  background: var(--flaeche-2);
+  border: 1.5px solid var(--rand);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  min-width: 0;
+  color: var(--text);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  min-height: 44px; /* Touch-Ziel */
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: var(--rand-2);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--akzent);
+  box-shadow: 0 0 0 3px var(--akzent-hell);
+  background: var(--flaeche);
+}
+
+input[aria-invalid='true'] {
+  border-color: var(--fehler);
+  background: var(--fehler-hell);
+}
+
+input[aria-invalid='true']:focus {
+  box-shadow: 0 0 0 3px var(--fehler-hell);
+}
+
+textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+/* ---------- Buttons ---------- */
+button {
+  background: var(--flaeche);
+  border: 1.5px solid var(--rand);
+  border-radius: var(--radius-sm);
+  padding: 10px 16px;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--text);
+  transition: all 0.15s ease;
+  min-height: 44px; /* Touch-Ziel */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--akzent);
+  background: var(--akzent-hell);
+  color: var(--akzent);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button.primaer {
+  background: var(--akzent);
+  border-color: var(--akzent);
+  color: var(--akzent-text);
+  font-weight: 600;
+}
+
+button.primaer:hover:not(:disabled) {
+  background: var(--akzent-hover);
+  border-color: var(--akzent-hover);
+  color: var(--akzent-text);
+}
+
+button.gefahr {
+  color: var(--fehler);
+  border-color: var(--fehler);
+}
+
+button.gefahr:hover:not(:disabled) {
+  background: var(--fehler-hell);
+  color: var(--fehler);
+}
+
+button.loeschen {
+  border: none;
+  background: none;
+  color: var(--leise);
+  padding: 6px 10px;
+  min-height: auto;
+}
+
+button.loeschen:hover:not(:disabled) {
+  color: var(--fehler);
+  background: var(--fehler-hell);
+}
+
+button.mini {
+  font-size: 12px;
+  padding: 4px 10px;
+  min-height: 32px;
+  margin-left: 8px;
+}
+
+/* ---------- Zahl-Eingabe ---------- */
+.zahl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zahl input {
+  width: 100%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.zahl-klein input {
+  width: 90px;
+}
+
+.einheit {
+  color: var(--leise);
+  font-size: 13px;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.haken {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 0;
+  cursor: pointer;
+}
+
+.haken input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  min-height: auto;
+  accent-color: var(--akzent);
+  cursor: pointer;
+}
+
+.knopfleiste {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* ---------- Tabellen ---------- */
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  font-size: 14px;
+}
+
+th {
+  text-align: left;
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--leise);
+  padding: 10px 12px;
+  border-bottom: 2px solid var(--rand);
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--rand);
+  vertical-align: middle;
+}
+
+tr:hover td {
+  background: var(--flaeche-2);
+}
+
+td input:not([type='checkbox']),
+td select {
+  width: 100%;
+  padding: 6px 8px;
+  min-height: 36px;
+}
+
+.zahlzelle {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.unterzeile > td {
+  background: var(--bg);
+  padding: 12px 16px 16px 40px;
+}
+
+tr.summe td {
+  font-weight: 700;
+  border-top: 2px solid var(--rand-2);
+  background: var(--flaeche-2);
+}
+
+table.schmal {
+  width: auto;
+}
+
+/* ---------- Status-Zeilen ---------- */
+tr.status-unterversorgt td:first-child {
+  box-shadow: inset 4px 0 0 var(--fehler);
+}
+tr.status-kein_hk td:first-child,
+tr.status-phiN_fehlt td:first-child {
+  box-shadow: inset 4px 0 0 var(--hinweis);
+}
+
+/* ---------- Zwei-Spalten Layout ---------- */
+.zweispaltig {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.zweiteilig {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+/* ---------- Raum-Liste ---------- */
+.raumliste {
+  background: var(--flaeche);
+  border: 1px solid var(--rand);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  position: sticky;
+  top: 80px;
+  box-shadow: var(--shadow-sm);
+}
+
+.raumliste h4 {
+  margin: 4px 8px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.raumliste ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.raumliste li button {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  border: none;
+  background: none;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  text-align: left;
+  min-height: auto;
+}
+
+.raumliste li button:hover {
+  background: var(--bg);
+}
+
+.raumliste li button small {
+  color: var(--leise);
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.raumliste li button.aktiv {
+  background: var(--akzent-hell);
+  color: var(--akzent);
+}
+
+.raumliste li button.aktiv small {
+  color: var(--akzent);
+  opacity: 0.8;
+}
+
+/* ---------- Kennzahlen ---------- */
+.kennzahlen {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.kennzahlen div {
+  background: var(--bg);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  border: 1px solid var(--rand);
+}
+
+.kennzahlen dt {
+  font-size: 12px;
+  color: var(--leise);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.kennzahlen dd {
+  margin: 6px 0 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Befunde / Warnungen ---------- */
+.befunde {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.befunde li button {
+  width: 100%;
+  text-align: left;
+  border: none;
+  border-left: 4px solid;
+  border-radius: var(--radius-sm);
+  margin: 0;
+  justify-content: flex-start;
+}
+
+.befunde li.fehler button {
+  border-left-color: var(--fehler);
+  background: var(--fehler-hell);
+}
+
+.befunde li.hinweis button {
+  border-left-color: var(--hinweis);
+  background: var(--hinweis-hell);
+}
+
+.befunde li > span {
+  display: block;
+  padding: 12px 16px;
+  border-left: 4px solid var(--hinweis);
+  background: var(--hinweis-hell);
+  border-radius: var(--radius-sm);
+  margin: 0;
+}
+
+/* ---------- Ergebnis ---------- */
+.text-fehler {
+  color: var(--fehler);
+}
+.text-hinweis {
+  color: var(--hinweis);
+}
+.text-ok {
+  color: var(--ok);
+}
+
+.einstellung b {
+  font-size: 18px;
+  color: var(--akzent);
+}
+.einstellung .alt {
+  color: var(--leise);
+  text-decoration: line-through;
+  font-size: 14px;
+}
+
+/* ---------- Info / Warnung Boxen ---------- */
+.info {
+  margin-top: 0;
+  padding: 12px 16px;
+  background: var(--info-hell);
+  border-radius: var(--radius);
+  border: 1px solid var(--info);
+  color: var(--text);
+}
+
+.warnung {
+  padding: 16px 20px;
+  background: var(--hinweis-hell);
+  border: 1px solid var(--hinweis);
+  border-radius: var(--radius);
+  color: var(--text);
+  margin-bottom: 16px;
+}
+
+.warnung b {
+  color: var(--hinweis);
+}
+
+.warnung pre {
+  background: var(--flaeche);
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+  font-size: 13px;
+  border: 1px solid var(--rand);
+}
+
+.warnung code {
+  background: var(--flaeche);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.ok {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.klein {
+  font-size: 13px;
+  color: var(--leise);
+}
+
+.leer {
+  color: var(--leise);
+  font-style: italic;
+  padding: 20px;
+  text-align: center;
+}
+
+/* ---------- Blaettern ---------- */
+.blaettern {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rand);
+}
+
+/* ---------- Angrenzung ---------- */
+.angrenzung {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 240px;
+}
+
+/* ---------- Karten ---------- */
+.karte {
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-top: 12px;
+  background: var(--flaeche-2);
+}
+
+.karte > button {
+  margin-top: 12px;
+}
+
+/* ---------- Diagramm ---------- */
+.diagramm {
+  margin: 0;
+}
+
+.diagramm svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.diagramm .gitter {
+  stroke: var(--rand);
+  stroke-width: 1;
+}
+
+.diagramm .achse {
+  fill: var(--leise);
+  font-size: 11px;
+}
+
+.diagramm .achse.titel {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.diagramm .bereich {
+  fill: var(--akzent-hell);
+}
+
+.diagramm figcaption {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--leise);
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rand);
+}
+
+.legende i {
+  display: inline-block;
+  width: 16px;
+  height: 3px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border-radius: 2px;
+}
+
+/* ---------- Grundriss ---------- */
+.grundriss-rahmen {
+  overflow: auto;
+  max-height: 70vh;
+  border: 1px solid var(--rand);
+  border-radius: var(--radius);
+  background: var(--bg);
+  overscroll-behavior-x: contain;
+}
+
+.grundriss {
+  display: block;
+  touch-action: none;
+  user-select: none;
+}
+
+.grundriss .raster-linie {
+  fill: none;
+  stroke: var(--rand);
+  stroke-width: 1;
+}
+
+.grundriss .raum rect:first-child {
+  stroke: var(--text);
+  stroke-width: 1.5;
+  fill-opacity: 0.55;
+  cursor: move;
+}
+
+.grundriss .raum.aktiv rect:first-child {
+  stroke: var(--akzent);
+  stroke-width: 3;
+}
+
+.grundriss .raum text {
+  fill: var(--text);
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.grundriss .raum text.klein {
+  font-size: 10px;
+}
+
+.grundriss .griff {
+  fill: var(--akzent);
+  cursor: nwse-resize;
+}
+
+.grundriss .geist {
+  fill: none;
+  stroke: var(--leise);
+  stroke-dasharray: 4 4;
+}
+
+.grundriss .nordpfeil path {
+  fill: var(--akzent);
+}
+
+.grundriss .nordpfeil text {
+  fill: var(--akzent);
+  font-weight: 700;
+  font-size: 12px;
+}
+
+/* ---------- 3D ---------- */
+.dreid {
+  width: 100%;
+  min-height: 520px;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--bg), var(--flaeche));
+  border: 1px solid var(--rand);
+}
+
+.anleitung {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.6;
+}
+
+/* ============================================================
+   Responsive – Mobile First
+   ============================================================ */
+
+@media (max-width: 1024px) {
+  .app {
+    grid-template-columns: 220px 1fr;
+  }
+  .inhalt {
+    padding: 20px 24px 48px;
+  }
+}
+
+@media (max-width: 800px) {
+  .app {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto 1fr;
+  }
+
+  .kopf {
+    padding: 12px 16px;
+  }
+
+  .kopf h1 {
+    font-size: 18px;
+  }
+
+  .projektname {
+    display: none;
+  }
+
+  .dateileiste {
+    width: 100%;
+    margin-left: 0;
+    margin-top: 8px;
+  }
+
+  .dateileiste select {
+    flex: 1;
+    min-width: 120px;
+  }
+
+  /* Sidebar wird zu horizontaler Navigation */
+  .schritte {
+    border-right: none;
+    border-bottom: 1px solid var(--rand);
+    padding: 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .schritte ol {
+    flex-direction: row;
+    gap: 4px;
+    width: max-content;
+  }
+
+  .schritte .gruppe {
+    display: none;
+  }
+
+  .schritte button {
+    white-space: nowrap;
+    padding: 8px 12px;
+    min-height: 40px;
+    font-size: 13px;
+  }
+
+  .schritte button span:first-child::before {
+    display: none;
+  }
+
+  .inhalt {
+    padding: 16px 16px 48px;
+  }
+
+  .inhalt h2 {
+    font-size: 20px;
+  }
+
+  .abschnitt {
+    padding: 16px;
+    border-radius: var(--radius);
+  }
+
+  .raster {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .zweispaltig,
+  .zweiteilig {
+    grid-template-columns: 1fr;
+  }
+
+  .raumliste {
+    position: static;
+  }
+
+  .kennzahlen {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .kennzahlen dd {
+    font-size: 20px;
+  }
+
+  /* Tabellen horizontal scrollbar */
+  .abschnitt {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  table {
+    min-width: 600px;
+  }
+
+  .blaettern {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .blaettern button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .inhalt {
+    padding: 12px 12px 40px;
+  }
+
+  .abschnitt {
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+
+  .kopf {
+    padding: 10px 12px;
+  }
+
+  .kopf h1 {
+    font-size: 16px;
+  }
+
+  .dateileiste button {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  .kennzahlen {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================
+   Druck (Bericht)
+   ============================================================ */
+
+.nur-drucken {
+  display: none;
+}
+
+@media print {
+  :root {
+    --bg: #fff;
+    --flaeche: #fff;
+    --flaeche-2: #fff;
+    --text: #000;
+    --text-2: #333;
+    --leise: #666;
+    --rand: #ccc;
+    --rand-2: #999;
+    font-size: 11px;
+  }
+
+  .nicht-drucken,
+  .nicht-drucken * {
+    display: none !important;
+  }
+
+  .nur-drucken {
+    display: inline;
+    font-weight: 400;
+    font-size: 13px;
+  }
+
+  .app {
+    display: block;
+  }
+
+  .kopf {
+    position: static;
+    box-shadow: none;
+  }
+
+  .inhalt {
+    padding: 0;
+    max-width: none;
+  }
+
+  .abschnitt {
+    break-inside: avoid;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    margin-bottom: 12px;
+    overflow: visible;
+  }
+
+  .abschnitt > header {
+    border-bottom: 1px solid #ccc;
+  }
+
+  table {
+    font-size: 10px;
+  }
+
+  th,
+  td {
+    padding: 4px 6px;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+
+  button {
+    display: none;
+  }
+
+  input,
+  select,
+  textarea {
+    border: none;
+    background: transparent;
+    padding: 0;
+    min-height: auto;
+  }
+}

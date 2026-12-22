@@ -1,10 +1,13 @@
-# 🔥 HeizlastRechner - Proxmox VE Installer
+# 🔥 HeizlastRechner – App + Proxmox VE Installer
 
-One-Click-Installer für die **HeizlastRechner** Web-App (Heizlastberechnung nach DIN EN 12831-1) als unprivilegierter LXC-Container auf Proxmox VE.
+**Heizlastberechnung für Bestandsgebäude** nach DIN EN 12831-1 / DIN/TS 12831-1 – als Web-App mit Proxmox VE One-Click-Installer.
 
-App-Repo: https://github.com/MerowingerX/HeizlastRechner
+Diese Repository enthält:
+- **Die App** (React 19 + TypeScript + Vite 8 + three.js) im Root
+- **Den Proxmox VE Installer** in `install/`
+- **Die systemd-Unit** in `deploy/`
 
-## Quick Start
+## 🚀 Schnellstart – Proxmox VE (One-Click)
 
 ```bash
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/HatchetMan111/HeizlastRechnerServer/main/install/heizlastrechner.sh)"
@@ -14,129 +17,120 @@ Das Script:
 1. Fragt nach CT-ID, Ressourcen, Storage und Netzwerk
 2. Prüft/Lädt ein Debian-12-Template
 3. Erstellt einen unprivilegierten LXC-Container
-4. Installiert Node.js 22, git, klont das App-Repo, baut die App
+4. Installiert Node.js 22, git, klont dieses Repo, baut die App
 5. Richtet einen systemd-Service ein (`vite preview` auf Port 8080)
 6. Verifiziert die Installation per HTTP-Check
 
-## Ressourcen
-
-| Parameter | Default | Beschreibung |
-|-----------|---------|--------------|
-| vCPUs | 2 | CPU-Kerne im CT |
-| RAM | 2048 MB | Arbeitsspeicher |
-| Disk | 8 GB | Virtual Disk |
-| Storage | Auto (Thin-Pool) | Ziel-Storage |
-| Netzwerk | DHCP | oder statische IP |
-| Port | 8080 | Web-UI |
-
-## Optionen
+### Installer-Optionen
 
 ```bash
 # Interaktiv (Default)
 curl -fsSL https://raw.githubusercontent.com/HatchetMan111/HeizlastRechnerServer/main/install/heizlastrechner.sh | bash
 
-# Non-interaktiv mit Optionen
+# Non-interaktiv mit CT-ID
 curl -fsSL https://raw.githubusercontent.com/HatchetMan111/HeizlastRechnerServer/main/install/heizlastrechner.sh | bash -s -- --non-interactive --id 150
-
-# Mit Env-Vars
-CT_ID=150 CT_CORES=2 CT_RAM=2048 CT_DISK=8 \
-  curl -fsSL https://raw.githubusercontent.com/HatchetMan111/HeizlastRechnerServer/main/install/heizlastrechner.sh | bash -s -- --non-interactive
 
 # Update bestehende Installation
 curl -fsSL https://raw.githubusercontent.com/HatchetMan111/HeizlastRechnerServer/main/install/heizlastrechner.sh | bash -s -- --update --id 150
-
-# Mit Debug-Trace
-curl -fsSL https://raw.githubusercontent.com/HatchetMan111/HeizlastRechnerServer/main/install/heizlastrechner.sh | bash -s -- --debug
 ```
-
-### Kommandozeilen-Optionen
 
 | Option | Beschreibung |
 |--------|--------------|
-| `--id <CTID>` | Konkrete CT-ID verwenden |
-| `--hostname <name>` | CT-Hostname setzen |
-| `--cores <n>` | Anzahl vCPUs |
-| `--ram <MB>` | RAM in MB |
-| `--disk <GB>` | Disk-Größe in GB |
-| `--storage <name>` | Storage (z.B. local-lvm) |
-| `--ip <addr>` | Statische IP (z.B. 10.0.0.50/24) |
-| `--gw <addr>` | Gateway |
-| `--password <pw>` | Root-Passwort |
+| `--id <CTID>` | Konkrete CT-ID |
+| `--cores <n>` | vCPUs (Default: 2) |
+| `--ram <MB>` | RAM (Default: 2048) |
+| `--disk <GB>` | Disk (Default: 8) |
+| `--storage <name>` | Storage (Auto: Thin-Pool) |
+| `--ip <addr>` | Statische IP |
 | `--non-interactive` | Keine Abfragen |
 | `--update` | Bestehende Installation aktualisieren |
 | `--debug` | bash -x Trace |
-| `--help` | Hilfe |
 
-## Nach der Installation
+## 💻 App lokal entwickeln
 
-- **URL**: `http://<CT-IP>:8080`
-- **Service**: `heizlastrechner.service` (aktiv, enabled)
-- **Logs**: `pct exec <CTID> -- journalctl -u heizlastrechner -f`
-- **Update**: `curl -fsSL <url> | bash -s -- --update --id <CTID>`
-- **Stop**: `pct stop <CTID>`
-- **Start**: `pct start <CTID>`
-- **Destroy**: `pct destroy <CTID> --purge`
-
-## Klimadaten (optional)
-
-Die Norm-Außentemperatur-Tabelle (`normaussentemperatur.json`) ist lizenzrechtlich nicht im App-Repo. Die App funktioniert ohne sie (Standard: -14°C, Braunschweig).
-
-Optional herunterladen im CT:
-
-```bash
-pct exec <CTID> -- bash -c "
-  curl -o /opt/heizlastrechner/src/core/data/normaussentemperatur.json \
-    https://raw.githubusercontent.com/mylius/heizlast-web/main/src/data/normaussentemperatur.json
-"
+```sh
+npm install
+npm run dev          # http://localhost:5173
+npm test             # Vitest
+npm run build        # Production Build
 ```
 
-Danach Service neu starten:
-
-```bash
-pct exec <CTID> -- systemctl restart heizlastrechner
+Ein Projekt direkt öffnen:
+```
+http://localhost:5173/?datei=<name>.json&schritt=raeume
 ```
 
-## Projektdateien
+Mögliche Schritte: `projekt`, `klima`, `gebaeude`, `anlage`, `bauteile`, `geschosse`, `raeume`, `heizkoerper`, `verbrauch`, `pruefung`, `ergebnis`, `messung`, `grundriss`, `dreid`.
 
-Projekt-JSON-Dateien werden im CT unter `/opt/heizlastrechner/projekte/` gespeichert. Die App stellt sie über die `/api/projekte`-Endpoints bereit (GET/Liste, GET/Datei, PUT/Speichern).
+## 🔥 Was die App kann
 
-## Sicherheit
+- **Rechenkern** (`src/core/`): Transmission inkl. Erdreich (EN ISO 13370), Lüftung mit Infiltration aus n50, Raum- und Gebäudeheizlast, U-Werte (EN ISO 6946)
+- **Heizkörper**: EN 442-Kennlinie, nötiger Vorlauf je Raum, Systemvorlauf, Volumenströme, linearisierte Heizkurve
+- **Ventile**: Ventilkatalog (Heimeier, Danfoss, Oventrop, …) → Voreinstellstufe
+- **Plausibilität**: Verbrauchsabgleich über Gradtagzahlen, Auskühlmessungen
+- **Wärmepumpen-Check**: Ziel-Vorlauf → unterversorgte Räume, nötiges Φ_N
+- **App** (`src/ui/`): Schritt-für-Schritt-Aufnahme, Prüfseite, Ergebnis mit Druck/PDF und CSV, SVG-Grundriss-Editor, 3D-Ansicht (three.js)
+- **CLI** (`scripts/heizlast.ts`): Prüfen, Berechnen, Vorlage erzeugen
 
-- Container läuft **unprivilegiert**
-- App läuft als **eigener Dienstuser** `heizlast` (nicht root)
-- Port 8080 ist nur im LAN erreichbar (keine Internet-Freigabe)
-- Vor Änderungen an bestehenden CTs/VMs: **Backup/Snapshot** erstellen
+> ⚠️ **Privates Werkzeug.** Das Ergebnis ersetzt keine Fachplanung. Für Fördernachweise muss ein Fachbetrieb unterschreiben.
 
-## Stolpersteine
+## 🔧 Klimadaten (optional)
 
-| Thema | Hinweis |
-|-------|---------|
-| Fehlende Klimadaten | App nutzt Default -14°C; optional selbst herunterladen (siehe oben) |
-| `vite preview` | Nicht für Produktiv-Clusters gedacht, für Private Homelab ausreichend |
-| Mobile UI | React-App sollte responsive sein; bei iOS-Zoom-Problemen: Input-Fontsize ≥ 16px |
-| Storage-Reserve | Script prüft: nach Installation müssen mind. 5GB (oder 25% der Disk) frei bleiben |
+Die Norm-Außentemperatur-Tabelle (`src/core/data/normaussentemperatur.json`) ist lizenzrechtlich nicht im Repo. Die App funktioniert ohne sie (Standard: -14°C, Braunschweig).
 
-## Tests / Verifikation
+Einmal herunterladen:
 
-**Live-Test auf ProxSmartHome (10.120.1.11), PVE 9.1.1**
+```sh
+curl -o src/core/data/normaussentemperatur.json \
+  https://raw.githubusercontent.com/mylius/heizlast-web/main/src/data/normaussentemperatur.json
+```
+
+## 📁 Projektdateien
+
+Projekt-JSON-Dateien werden im Ordner `projekte/` gespeichert (gitignored für Privatsphäre). Die App stellt sie über `/api/projekte`-Endpoints bereit (GET/Liste, GET/Datei, PUT/Speichern).
+
+## 🎨 UI-Features
+
+- **Responsive Design**: Mobile-first, Touch-optimiert (44px Touch-Ziele)
+- **iOS-kompatibel**: 16px Input-Fontsize (kein Auto-Zoom), `overflow-x: clip`
+- **Dark Mode**: Automatisch via `prefers-color-scheme`
+- **Druck-optimiert**: Sauberer Bericht für PDF-Export
+- **Moderne Designs**: Cards, Shadows, sanfte Transitionen
+
+## 🧪 Tests / Verifikation (Installer)
 
 | Test | Ergebnis |
 |------|----------|
-| Installation (non-interactive, CT-ID 999) | ✅ Exit 0, CT erstellt, App gebaut |
-| HTTP-Check `http://10.120.1.151:8080/` | ✅ 200 |
+| Installation (non-interactive) | ✅ CT erstellt, App gebaut |
+| HTTP-Check | ✅ 200 |
 | Service `heizlastrechner.service` | ✅ active |
-| Reboot-Test (`pct reboot 999`) | ✅ Service active, IP unverändert, HTTP 200, onboot=1 |
-| Update-Test (`--update --id 999`) | ✅ git pull, npm ci, rebuild, Service restart, HTTP 200 |
-| `bash -n` | ✅ OK |
-| `shellcheck -S warning` | ✅ keine Warnungen |
+| Reboot-Test | ✅ Service active, onboot=1 |
+| Update-Test | ✅ git pull + rebuild + restart |
+| `bash -n` / `shellcheck` | ✅ OK |
 
-**Datum**: 2026-12-22
-**Commit**: 9153a9dd9e99882c0662a1baee3a8ffda4ebc2a2
-**CT-ID**: 999 (Hostname: heizlastrechner)
-**IP**: 10.120.1.151
-**Port**: 8080
+## 🔒 Sicherheit
 
-## Repo
+- Container läuft **unprivilegiert**
+- App läuft als **eigener Dienstuser** `heizlast` (nicht root)
+- Port 8080 nur im LAN (keine Internet-Freigabe)
+- **Backup/Snapshot** vor Änderungen an bestehenden CTs/VMs
 
-- Installer: https://github.com/HatchetMan111/HeizlastRechnerServer
-- App: https://github.com/MerowingerX/HeizlastRechner
+## 📚 Repo-Struktur
+
+```
+├── install/heizlastrechner.sh    # Proxmox VE Installer
+├── deploy/heizlastrechner.service # systemd-Unit
+├── src/                           # App Source (React + TS)
+├── scripts/                       # CLI-Tools
+├── projekte/                      # Projektdateien (gitignored)
+├── public/                        # Statische Assets
+├── package.json                   # Node Dependencies
+├── vite.config.ts                 # Vite Config + /api/projekte
+└── README.md                      # Diese Datei
+```
+
+## 🔗 Links
+
+- **Original-App**: https://github.com/MerowingerX/HeizlastRechner
+- **Klimadaten-Quelle**: https://github.com/mylius/heizlast-web
+- **Proxmox VE Doku**: https://pve.proxmox.com/pve-docs/

@@ -37,7 +37,7 @@ on_error() {
 APP_NAME="HeizlastRechner"
 SLUG="heizlastrechner"
 PORT=8080
-REPO_URL="https://github.com/MerowingerX/HeizlastRechner"
+REPO_URL="https://github.com/HatchetMan111/HeizlastRechnerServer"
 REPO_BRANCH="main"
 INSTALL_DIR="/opt/heizlastrechner"
 SERVICE_NAME="heizlastrechner"
