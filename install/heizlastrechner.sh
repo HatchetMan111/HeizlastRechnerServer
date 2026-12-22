@@ -396,9 +396,10 @@ log_ok "Container IP: $CT_IP_ADDR"
 PHASE="App-Installation"
 log_step "Installiere HeizlastRechner in CT $CTID..."
 
-# System aktualisieren
-pct exec "$CTID" -- bash -c "apt-get update && apt-get upgrade -y" || {
-  log_error "System-Update fehlgeschlagen."
+# System-Paketlisten aktualisieren (kein vollständiges Upgrade – zu langsam)
+log_info "Aktualisiere Paketlisten..."
+pct exec "$CTID" -- bash -c "apt-get update" || {
+  log_error "Paketlisten-Update fehlgeschlagen."
   exit 1
 }
 
