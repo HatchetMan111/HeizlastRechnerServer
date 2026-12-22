@@ -446,8 +446,8 @@ pct exec "$CTID" -- bash -c "
 log_info "Installiere Dependencies und baue App..."
 pct exec "$CTID" -- bash -c "
   cd $INSTALL_DIR &&
-  sudo -u heizlast npm ci &&
-  sudo -u heizlast npm run build
+  runuser -u heizlast -- npm ci &&
+  runuser -u heizlast -- npm run build
 " || {
   log_error "Build fehlgeschlagen."
   exit 1
