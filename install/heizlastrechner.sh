@@ -109,11 +109,22 @@ fi
 # ---------- Debug ----------
 NON_INTERACTIVE=0
 UPDATE_MODE=0
-for arg in "$@"; do
-  case $arg in
-    --debug) set -x ;;
-    --non-interactive) NON_INTERACTIVE=1 ;;
-    --update) UPDATE_MODE=1 ;;
+# Kommandozeilen-Argumente parsen
+while [[ $# -gt 0 ]]; do
+  case $1 in
+    --debug) set -x; shift ;;
+    --non-interactive) NON_INTERACTIVE=1; shift ;;
+    --update) UPDATE_MODE=1; shift ;;
+    --id) CT_ID="$2"; shift 2 ;;
+    --hostname) SLUG="$2"; shift 2 ;;
+    --cores) CT_CORES="$2"; shift 2 ;;
+    --ram) CT_RAM="$2"; shift 2 ;;
+    --disk) CT_DISK="$2"; shift 2 ;;
+    --storage) CT_STORAGE="$2"; shift 2 ;;
+    --ip) CT_IP="$2"; shift 2 ;;
+    --gw) CT_GW="$2"; shift 2 ;;
+    --password) CT_PASSWORD="$2"; shift 2 ;;
+    *) shift ;;
   esac
 done
 
