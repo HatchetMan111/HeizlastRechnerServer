@@ -9,6 +9,7 @@ import { berechneVoreinstellungen, type Voreinstellung } from '../../core/ventil
 import { useProjekt } from '../../store'
 import { Diagramm } from '../Diagramm'
 import { Abschnitt, Auswahl, fmt, Zahl } from '../felder'
+import { pdfBerichtHerunterladen } from '../pdfExport'
 
 export interface Gesamtergebnis {
   g: GebaeudeErgebnis
@@ -92,7 +93,8 @@ export function ErgebnisSchritt({ befundFehler }: { befundFehler: number }) {
         aktion={
           <span className="knopfleiste nicht-drucken">
             <button onClick={exportieren}>CSV</button>
-            <button onClick={() => window.print()}>Bericht drucken / PDF</button>
+            <button className="primaer" onClick={() => ergebnis && 'g' in ergebnis && pdfBerichtHerunterladen(p, ergebnis)}>PDF herunterladen</button>
+            <button onClick={() => window.print()}>Drucken</button>
           </span>
         }
       >
