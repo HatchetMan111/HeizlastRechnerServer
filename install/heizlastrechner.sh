@@ -402,6 +402,13 @@ pct exec "$CTID" -- bash -c "apt-get update && apt-get upgrade -y" || {
   exit 1
 }
 
+# Grundpakete installieren (git, curl, ca-certificates)
+log_info "Installiere Grundpakete (git, curl, ca-certificates)..."
+pct exec "$CTID" -- bash -c "apt-get install -y git curl ca-certificates" || {
+  log_error "Grundpakete-Installation fehlgeschlagen."
+  exit 1
+}
+
 # Node.js 22 installieren
 log_info "Installiere Node.js 22..."
 pct exec "$CTID" -- bash -c "
@@ -411,6 +418,10 @@ pct exec "$CTID" -- bash -c "
   log_error "Node.js-Installation fehlgeschlagen."
   exit 1
 }
+
+# Node.js Version verifizieren
+NODE_VERSION=$(pct exec "$CTID" -- node --version 2>/dev/null)
+log_info "Node.js Version: $NODE_VERSION"
 
 # Dienstuser erstellen
 pct exec "$CTID" -- bash -c "
