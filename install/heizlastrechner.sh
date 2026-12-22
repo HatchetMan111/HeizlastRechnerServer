@@ -189,20 +189,19 @@ else
   fi
 fi
 
-# Speicherplatz-Check (mind. 25% frei oder 5GB)
+# Speicherplatz-Check: nach Installation müssen mind. 5GB (oder 25% der Disk) frei bleiben
 # pvesm status Spalten: 1=Name 2=Type 3=Status 4=Total 5=Used 6=Available 7=%
 STORAGE_LINE=$(pvesm status 2>/dev/null | grep -E "^${STORAGE}\s" | head -1)
 if [[ -n "$STORAGE_LINE" ]]; then
   FREE_KB=$(echo "$STORAGE_LINE" | awk '{print $6}')
-  TOTAL_KB=$(echo "$STORAGE_LINE" | awk '{print $4}')
-  if [[ -n "$FREE_KB" && "$FREE_KB" != "-" && "$TOTAL_KB" != "0" ]]; then
+  if [[ -n "$FREE_KB" && "$FREE_KB" != "-" ]]; then
     FREE_GB=$((FREE_KB / 1024 / 1024))
-    TOTAL_GB=$((TOTAL_KB / 1024 / 1024))
-    RESERVE_GB=$((TOTAL_GB / 4))
+    # Reserve: 25% der Disk-Größe, mindestens 5GB
+    RESERVE_GB=$((DISK / 4))
     if (( RESERVE_GB < 5 )); then RESERVE_GB=5; fi
     REQUIRED_GB=$((DISK + RESERVE_GB))
     if (( FREE_GB < REQUIRED_GB )); then
-      log_warn "Wenig Speicher auf $STORAGE: ${FREE_GB}GB frei von ${TOTAL_GB}GB, benötigt ${DISK}GB + ${RESERVE_GB}GB Reserve"
+      log_warn "Wenig Speicher auf $STORAGE: ${FREE_GB}GB frei, benötigt ${DISK}GB + ${RESERVE_GB}GB Reserve"
       if [[ $NON_INTERACTIVE -eq 1 ]]; then
         log_error "Nicht genug Speicher für --non-interactive."
         exit 1
