@@ -313,9 +313,9 @@ PHASE="Template-Download"
 log_step "Lade CT-Template herunter..."
 
 pveam update
-TEMPLATE=$(pveam available --section system | grep -E 'debian-12.*standard' | head -1 | awk '{print $3}')
+TEMPLATE=$(pveam available --section system 2>/dev/null | grep -E 'debian-12.*standard' | head -1 | awk '{print $2}')
 if [[ -z "$TEMPLATE" ]]; then
-  TEMPLATE=$(pveam available --section system | grep 'debian-12' | head -1 | awk '{print $3}')
+  TEMPLATE=$(pveam available --section system 2>/dev/null | grep 'debian-12' | head -1 | awk '{print $2}')
 fi
 if [[ -z "$TEMPLATE" ]]; then
   log_error "Kein Debian-12-Template gefunden."
@@ -323,18 +323,24 @@ if [[ -z "$TEMPLATE" ]]; then
 fi
 
 log_info "Template: $TEMPLATE"
-pveam download local "$TEMPLATE" || {
-  log_error "Template-Download fehlgeschlagen."
-  exit 1
-}
 
-# Vol-ID extrahieren
-VOLID=$(pveam list local | grep "$TEMPLATE" | head -1 | awk '{print $1}')
-if [[ -z "$VOLID" ]]; then
-  log_error "Template nicht nach Download gefunden."
-  exit 1
+# Prüfen ob Template bereits heruntergeladen ist
+VOLID=$(pveam list local 2>/dev/null | grep "$TEMPLATE" | head -1 | awk '{print $1}')
+if [[ -n "$VOLID" ]]; then
+  log_ok "Template bereits vorhanden: $VOLID"
+else
+  pveam download local "$TEMPLATE" || {
+    log_error "Template-Download fehlgeschlagen."
+    exit 1
+  }
+  # Vol-ID extrahieren
+  VOLID=$(pveam list local | grep "$TEMPLATE" | head -1 | awk '{print $1}')
+  if [[ -z "$VOLID" ]]; then
+    log_error "Template nicht nach Download gefunden."
+    exit 1
+  fi
+  log_ok "Template bereit: $VOLID"
 fi
-log_ok "Template bereit: $VOLID"
 
 PHASE="CT-Erstellung"
 log_step "Erstelle Container $CTID..."
