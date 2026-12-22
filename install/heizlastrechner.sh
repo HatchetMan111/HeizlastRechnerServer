@@ -170,6 +170,38 @@ if pct list | awk '{print $1}' | grep -q "^${CTID}$"; then
   fi
 fi
 
+# ---------- Update-Modus (früh ausführen, vor Ressourcen-Abfragen) ----------
+if [[ $UPDATE_MODE -eq 1 ]]; then
+  PHASE="Update"
+  log_step "Update für CT $CTID"
+  
+  # CT starten falls gestoppt
+  if ! pct status "$CTID" | grep -q "running"; then
+    log_info "Starte CT $CTID..."
+    pct start "$CTID"
+    sleep 5
+  fi
+  
+  # Update durchführen
+  log_info "Pull newer changes..."
+  pct exec "$CTID" -- bash -c "cd $INSTALL_DIR && git pull origin $REPO_BRANCH" || {
+    log_error "Git pull fehlgeschlagen."
+    exit 1
+  }
+  
+  log_info "Rebuild..."
+  pct exec "$CTID" -- bash -c "cd $INSTALL_DIR && runuser -u heizlast -- npm ci && runuser -u heizlast -- npm run build" || {
+    log_error "Build fehlgeschlagen."
+    exit 1
+  }
+  
+  log_info "Restart service..."
+  pct exec "$CTID" -- systemctl restart "$SERVICE_NAME"
+  
+  log_ok "Update abgeschlossen!"
+  exit 0
+fi
+
 # Ressourcen
 if [[ -n ${CT_CORES:-} ]]; then CORES=$CT_CORES
 elif [[ $NON_INTERACTIVE -eq 1 ]]; then CORES=$DEFAULT_CORES
@@ -277,46 +309,6 @@ if [[ $NON_INTERACTIVE -eq 0 && $UPDATE_MODE -eq 0 ]]; then
     log_error "Abbruch."
     exit 1
   fi
-fi
-
-# ---------- Update-Modus ----------
-if [[ $UPDATE_MODE -eq 1 ]]; then
-  PHASE="Update"
-  log_step "Update für CT $CTID"
-  
-  if ! pct list | awk '{print $1}' | grep -q "^${CTID}$"; then
-    log_error "CT $CTID existiert nicht."
-    exit 1
-  fi
-  
-  # CT starten falls gestoppt
-  if ! pct status "$CTID" | grep -q "running"; then
-    log_info "Starte CT $CTID..."
-    pct start "$CTID"
-    sleep 5
-  fi
-  
-  # IP ermitteln
-  CT_IP_ADDR=$(pct exec "$CTID" -- hostname -I | awk '{print $1}')
-  
-  # Update durchführen
-  log_info "Pull newer changes..."
-  pct exec "$CTID" -- bash -c "cd $INSTALL_DIR && git pull origin $REPO_BRANCH" || {
-    log_error "Git pull fehlgeschlagen."
-    exit 1
-  }
-  
-  log_info "Rebuild..."
-  pct exec "$CTID" -- bash -c "cd $INSTALL_DIR && npm ci && npm run build" || {
-    log_error "Build fehlgeschlagen."
-    exit 1
-  }
-  
-  log_info "Restart service..."
-  pct exec "$CTID" -- systemctl restart "$SERVICE_NAME"
-  
-  log_ok "Update abgeschlossen!"
-  exit 0
 fi
 
 # ---------- Installation ----------
